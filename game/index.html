@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twelve Postcards — The Grand Tour · Spot the Difference</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+    background: linear-gradient(160deg, #1d1b3a 0%, #33255c 55%, #5c2e5e 100%);
+    color: #fdf6e9; min-height: 100vh; padding: 10px 14px 12px;
+    user-select: none; -webkit-user-select: none;
+  }
+  #wrap { max-width: 1330px; margin: 0 auto; }
+  header { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .stamp {
+    background: #fdf6e9; color: #33255c; border: 3px dashed #c93b5e; border-radius: 8px;
+    padding: 4px 12px 5px; transform: rotate(-2deg); line-height: 1.05;
+    box-shadow: 0 3px 10px rgba(0,0,0,.35);
+  }
+  .stamp b { font-size: 21px; letter-spacing: .4px; }
+  .stamp span { display: block; font-size: 11px; font-weight: 700; color: #c93b5e; letter-spacing: 2.2px; }
+  #sceneTitle { line-height: 1.1; }
+  #sceneTitle b { font-size: 24px; }
+  #sceneTitle span { display: block; font-size: 13px; color: #ffd9a8; font-weight: 700; }
+  .spacer { flex: 1; }
+  .pill {
+    background: rgba(255,255,255,.12); border: 1.5px solid rgba(255,255,255,.35);
+    border-radius: 999px; padding: 5px 13px; font-weight: 800; font-size: 15px; white-space: nowrap;
+  }
+  .pill small { display: block; font-size: 9.5px; letter-spacing: 1.6px; color: #ffd9a8; text-align: center; }
+  #remainPill { background: #c93b5e; border-color: #ff8fab; font-size: 26px; padding: 2px 18px 5px; }
+  #remainPill small { color: #ffd9e4; }
+  #modePill { background: #2ea8a0; border-color: #8fe0d8; }
+  #timerWrap { display: flex; align-items: center; gap: 10px; margin: 8px 2px 9px; }
+  #timerBarOuter { flex: 1; height: 15px; background: rgba(0,0,0,.4); border-radius: 999px; overflow: hidden; border: 1.5px solid rgba(255,255,255,.3); }
+  #timerBar { height: 100%; width: 100%; border-radius: 999px; background: linear-gradient(90deg, #2ea8a0, #7fd069); transition: width .25s linear; }
+  #timerBar.low { background: linear-gradient(90deg, #e8452c, #ffb02e); }
+  #timerText { font-size: 19px; font-weight: 900; min-width: 74px; text-align: right; font-variant-numeric: tabular-nums; }
+  button {
+    font: inherit; font-weight: 800; cursor: pointer; border-radius: 999px;
+    border: 2px solid rgba(255,255,255,.45); background: rgba(255,255,255,.14); color: #fdf6e9;
+    padding: 6px 15px; font-size: 15px;
+  }
+  button:hover { background: rgba(255,255,255,.28); }
+  button:disabled { opacity: .38; cursor: default; }
+  #hintBtn { background: #ffb02e; border-color: #ffe1a8; color: #4a2c0e; }
+  #panels { display: flex; gap: 12px; position: relative; }
+  .panelBox { flex: 1; position: relative; }
+  .panelBox canvas {
+    width: 100%; display: block; border-radius: 14px; cursor: crosshair;
+    border: 4px solid #fdf6e9; box-shadow: 0 8px 26px rgba(0,0,0,.45); background: #87b5d6;
+  }
+  .panelTag {
+    position: absolute; top: 10px; left: 12px; z-index: 3; pointer-events: none;
+    background: rgba(29,27,58,.78); padding: 3px 11px; border-radius: 999px;
+    font-size: 12.5px; font-weight: 900; letter-spacing: 1.4px;
+  }
+  #toast {
+    position: absolute; left: 50%; top: 14px; transform: translateX(-50%) scale(.9); z-index: 6;
+    background: #fdf6e9; color: #33255c; font-weight: 900; font-size: 19px;
+    padding: 7px 20px; border-radius: 999px; border: 3px solid #2ea8a0;
+    opacity: 0; transition: all .18s; pointer-events: none; white-space: nowrap;
+    box-shadow: 0 6px 18px rgba(0,0,0,.4);
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) scale(1); }
+  #strip { display: flex; gap: 6px; margin-top: 10px; }
+  .chip {
+    flex: 1; text-align: center; padding: 5px 2px 6px; border-radius: 10px; cursor: pointer;
+    background: rgba(255,255,255,.1); border: 1.5px solid rgba(255,255,255,.25);
+    font-size: 11px; font-weight: 800; line-height: 1.25; color: #e9defc;
+  }
+  .chip b { display: block; font-size: 14px; color: #fdf6e9; }
+  .chip .stars { color: #ffd94d; font-size: 11px; letter-spacing: 1px; min-height: 13px; display: block; }
+  .chip.now { background: #c93b5e; border-color: #ff8fab; color: #fff; }
+  .chip.done { background: rgba(46,168,160,.5); border-color: #8fe0d8; }
+  #modeRow { display: flex; gap: 7px; margin-top: 8px; flex-wrap: wrap; align-items: center; }
+  .modeChip { font-size: 13.5px; padding: 5px 13px; }
+  .modeChip.now { background: #2ea8a0; border-color: #b8f0ea; }
+  #keys { margin-left: auto; font-size: 12px; color: #cbbcf0; font-weight: 700; }
+  #overlay {
+    position: absolute; inset: 0; z-index: 8; display: none;
+    background: rgba(24,20,52,.82); border-radius: 14px; padding: 10px 24px; overflow: auto;
+  }
+  #overlay.show { display: block; }
+  #overlay h1 { font-size: 26px; text-align: center; }
+  #overlay h2 { font-size: 26px; text-align: center; }
+  #overlay .sub { text-align: center; color: #ffd9a8; font-weight: 700; margin: 3px 0 10px; font-size: 14.5px; }
+  .modeGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .modeCard {
+    background: rgba(255,255,255,.1); border: 2px solid rgba(255,255,255,.3); border-radius: 14px;
+    padding: 8px 12px; cursor: pointer; text-align: left; color: #fdf6e9; width: 100%;
+  }
+  .modeCard:hover { background: rgba(255,255,255,.22); }
+  .modeCard b { font-size: 16.5px; }
+  .modeCard .tag { color: #ffd94d; font-size: 11px; font-weight: 900; letter-spacing: 1.4px; display: block; }
+  .modeCard p { font-size: 12.5px; color: #e9defc; margin-top: 3px; line-height: 1.35; }
+  .mapGrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-top: 9px; }
+  .mapCard {
+    background: #fdf6e9; color: #33255c; border-radius: 10px; padding: 6px 10px; cursor: pointer;
+    border: 3px dashed #c9ab7c; text-align: left; width: 100%;
+  }
+  .mapCard b { font-size: 15px; display: block; }
+  .mapCard span { font-size: 11.5px; font-weight: 700; color: #8a6a4a; }
+  .mapCard .stars { color: #e8a00c; font-size: 14px; float: right; }
+  .bigBtn { background: #c93b5e; border-color: #ff8fab; font-size: 19px; padding: 9px 30px; }
+  .centre { text-align: center; margin-top: 14px; }
+  .statRow { display: flex; gap: 12px; justify-content: center; margin: 12px 0 4px; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <header>
+    <div class="stamp"><b>Twelve Postcards</b><span>THE GRAND TOUR</span></div>
+    <div id="sceneTitle"><b id="sceneName">Kyoto Garden</b><span id="sceneSub">Postcard 1 of 12</span></div>
+    <div class="spacer"></div>
+    <div class="pill" id="modePill"><small>MODE</small><span id="modeName">✈ Campaign</span></div>
+    <div class="pill"><small>FOUND</small><span id="foundText">0 / 9</span></div>
+    <div class="pill" id="remainPill"><small>STILL HIDING</small><span id="remainText">9</span></div>
+    <div class="pill"><small>SCORE</small><span id="scoreText">0</span></div>
+    <div class="pill"><small>STREAK</small><span id="streakText">—</span></div>
+  </header>
+  <div id="timerWrap">
+    <button id="mapBtn" title="Tour map & modes">🗺 Tour Map</button>
+    <div id="timerBarOuter"><div id="timerBar"></div></div>
+    <div id="timerText">4:00</div>
+    <button id="hintBtn">💡 Hint ×3</button>
+    <button id="pauseBtn">⏸</button>
+    <button id="restartBtn" title="Restart postcard">↻</button>
+  </div>
+  <div id="panels">
+    <div class="panelBox"><div class="panelTag">POSTCARD A</div><canvas id="cvA" width="640" height="480"></canvas></div>
+    <div class="panelBox"><div class="panelTag">POSTCARD B · SPOT IT!</div><canvas id="cvB" width="640" height="480"></canvas></div>
+    <div id="toast"></div>
+    <div id="overlay"></div>
+  </div>
+  <div id="strip"></div>
+  <div id="modeRow"><span id="keys">Click either postcard · Arrows + Enter · Tab switches side · H = hint</span></div>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
